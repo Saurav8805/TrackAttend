@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackAttend</title>
+  <meta name="description" content="Student-first attendance tracker with animated gradients, confetti, cheeky alerts, and share." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="assets/u25-logo.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div class="bg-anim"></div>
+
+  <header class="app-header">
+    <div class="brand">
+      <img src="assets/check.png" alt="Under 25 Logo" class="logo" />
+      <div class="brand-meta">
+        <h1>TrackAttend</h1>
+        <!--<p class="tag">Now with Sass 😈 + Confetti 🎉</p> -->
+      </div>
+    </div>
+    <div class="user-pill">
+      <span class="user-name" id="userName">@sauravxd</span>
+      <button id="editUserBtn" class="icon-btn" aria-label="Edit username" title="Edit username"></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Dashboard / % Visual -->
+    <section class="card dashboard-card" aria-labelledby="dashboardTitle">
+      <div class="dash-head">
+        <img src="/TrackAttend/assets/u25.png" height="70px" alt="">
+        <h2 id="dashboardTitle">Track Your attendence here</h2>
+        <div class="actions">
+          <button id="shareBtn" class="chip-btn">📤 Share</button>
+          <button id="openSettings" class="chip-btn">⚙️ Thresholds</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap" id="ringWrapper">
+        <svg viewBox="0 0 120 120" class="ring">
+          <circle cx="60" cy="60" r="54" class="bg"></circle>
+          <circle cx="60" cy="60" r="54" class="fg glow" id="ringFg"></circle>
+        </svg> 
+        <div class="ring-center">
+          <div class="pct" id="overallPct">0%</div>
+          <div class="meta" id="bunkMeta">—</div>
+        </div>
+      </div>
+
+      <div class="cheeky" id="cheekyText">Welcome! Let’s keep that streak up 🚀</div>
+
+      <div class="quick-actions">
+        <button class="primary" id="addAttended">+ 1 Attended</button>
+        <button class="secondary" id="addMissed">+ 1 Missed</button>
+        <button class="ghost" id="resetDay">Reset Today</button>
+      </div>
+    </section>
+
+    <!-- Subject-wise breakdown -->
+    <section class="card" aria-labelledby="subjectsTitle">
+      <div class="section-head">
+        <h2 id="subjectsTitle">Subject-wise breakdown</h2>
+        <button class="icon-btn" id="addSubjectBtn" title="Add subject">➕</button>
+      </div>
+
+      <ul class="subject-list" id="subjectList">
+        <!-- Filled by JS -->
+      </ul>
+    </section>
+
+
+
+    <!-- Fun reminders -->
+<section class="card" aria-labelledby="reminderTitle">
+  <h2 id="reminderTitle">Cheeky reminders</h2>
+  <div class="flip-card">
+    <div class="flip-inner" id="flipInner">
+      <div class="flip-front">👀 “Your prof is hunting you down” at 65%</div>
+      <div class="flip-back">😬 “Mat jaa, warna short attendance ka guilt aayega” at 74%</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.card {
+  text-align: center;
+  margin-top: 30px;
+}
+
+.flip-card {
+  background: transparent;
+  width: 320px;
+  height: 150px;
+  margin: 20px auto;
+  perspective: 1000px;
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 2s; /* <-- 2 sec flip */
+  transform-style: preserve-3d;
+}
+
+.flip-front,
+.flip-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 500;
+  padding: 15px;
+  color: #fff;
+  background: #002b5c; /* Dark Blue */
+  box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+</style>
+
+<script>
+const reminders = [
+  "👀 “Your prof is hunting you down” at 65%",
+  "😬 “Mat jaa, warna short attendance ka guilt aayega” at 74%",
+  "🤖 “Full attendance? Who are you??” at 100%"
+];
+
+let index = 0;
+const flipInner = document.getElementById("flipInner");
+const front = flipInner.querySelector(".flip-front");
+const back = flipInner.querySelector(".flip-back");
+let flipped = false;
+
+setInterval(() => {
+  flipped = !flipped;
+  flipInner.style.transform = flipped ? "rotateY(180deg)" : "rotateY(0deg)";
+
+  // When flip finishes (2 sec), update hidden side for next round
+  setTimeout(() => {
+    if (!flipped) {
+      front.textContent = reminders[index];
+    } else {
+      back.textContent = reminders[index];
+    }
+    index = (index + 1) % reminders.length;
+  }, 3000); // match transition time
+}, 3000); // flip every 2 sec
+</script>
+
+
+
+
+
+
+  </main>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti" class="confetti"></canvas>
+
+  <!-- Modals -->
+  <dialog id="settingsModal" class="modal">
+    <form method="dialog" class="modal-card" id="settingsForm">
+      <header>
+        <h3>Thresholds & Alerts</h3>
+      </header>
+      <div class="grid">
+        <label>Low Alert (%)
+          <input type="number" id="lowThreshold" min="0" max="100" step="1" value="65" />
+        </label>
+        <label>Warning (%)
+          <input type="number" id="warnThreshold" min="0" max="100" step="1" value="74" />
+        </label>
+        <label>Goal (%)
+          <input type="number" id="goalThreshold" min="0" max="100" step="1" value="100" />
+        </label>
+        <label>Fun Copy
+          <textarea id="funCopy" rows="3">Welcome! Let’s keep that streak up 🚀</textarea>
+        </label>
+      </div>
+      <footer class="modal-actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button id="saveSettings" value="default" class="primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="subjectModal" class="modal">
+    <form method="dialog" class="modal-card" id="subjectForm">
+      <header>
+        <h3>Add / Edit subject</h3>
+      </header>
+      <div class="grid">
+        <label>Subject Name
+          <input type="text" id="subjectName" placeholder="e.g., Data Structures" required />
+        </label>
+        <label>Attended Classes
+          <input type="number" id="subjectAttended" min="0" value="0" />
+        </label>
+        <label>Total Classes
+          <input type="number" id="subjectTotal" min="0" value="0" />
+        </label>
+      </div>
+      <footer class="modal-actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button id="saveSubject" value="default" class="primary">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+<footer class="app-footer">
+  <img src="/TrackAttend/assets/u25.png" height="70" alt="">
+  <span>Made with ❤️ by</span>
+  <h1>e/sauravxd</h1>
+</footer>
+
+<style>
+  .app-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center; /* vertically center */
+    gap: 10px; /* space between image & text */
+  }
+
+  .app-footer h1 {
+    margin: 0; /* remove default margin */
+    font-size: 1.2rem;
+  }
+</style>
+ 
+
+  <script src="app.js"></script>
+</body>
+</html>
